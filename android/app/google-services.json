@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1091003114542",
+    "project_id": "hadirin-web",
+    "storage_bucket": "hadirin-web.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1091003114542:android:cdcb330080cd3cee0debbf",
+        "android_client_info": {
+          "package_name": "com.example.hadirin"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAdtRHfbVTEySk4l8m9ugTVDDqXnkV43T4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
