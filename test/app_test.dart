@@ -5,6 +5,7 @@ import 'package:hadirin/face/liveness.dart';
 import 'package:hadirin/main.dart';
 import 'package:hadirin/models/attendance.dart';
 import 'package:hadirin/state/app_state.dart';
+import 'package:hadirin/widgets/radar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -54,6 +55,20 @@ void main() {
       }
     });
   }
+
+  testWidgets('titik lokasi simulasi bisa digeser keluar area', (t) async {
+    final s = await open(t, const Size(1440, 900));
+    await t.tap(find.text('Pengaturan'));
+    await t.pump(const Duration(seconds: 1));
+    final c = t.getCenter(find.byType(Radar));
+    await t.dragFrom(c, const Offset(300, 0));
+    await t.pump(const Duration(seconds: 1));
+    expect((await s.checkPlace()).inside, isFalse);
+    expect(find.textContaining('di luar area'), findsOneWidget);
+    await t.tapAt(c + const Offset(10, 0));
+    await t.pump(const Duration(seconds: 1));
+    expect((await s.checkPlace()).inside, isTrue);
+  });
 
   testWidgets('daftar wajah lalu langsung absen, dengan simulasi', (t) async {
     final s = await open(t, const Size(390, 844));

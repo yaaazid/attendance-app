@@ -197,8 +197,7 @@ class TodayView extends StatelessWidget {
     final a = t.clockIn?.time, b = t.clockOut?.time, short = room < 560;
     final late = o == null ? 0 : t.late(o);
     final status = switch (next) {
-      ClockType.masuk =>
-        minuteOf(now) > start + 5 ? 'Belum absen, lewat ${span(minuteOf(now) - start)}' : 'Mulai jam ${clockOf(start)}',
+      ClockType.masuk => minuteOf(now) > start + 5 ? 'Belum absen masuk' : 'Mulai jam ${clockOf(start)}',
       ClockType.pulang => t.minutes(now) < 1 ? 'Baru saja masuk' : 'Sudah ${span(t.minutes(now))}',
       null => 'Total ${span(t.minutes())}',
     };
