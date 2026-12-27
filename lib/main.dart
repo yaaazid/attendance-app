@@ -1,54 +1,60 @@
-import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_native_splash/flutter_native_splash.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
-import 'package:hadirin/bindings/app_binding.dart';
-import 'package:hadirin/controllers/theme_controller.dart';
-import 'package:hadirin/core/routes.dart';
-import 'package:hadirin/core/themes.dart';
-import 'package:hadirin/firebase_options.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-void main() async {
-  WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
-  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
+import 'core/scope.dart';
+import 'core/theme.dart';
+import 'screens/home_screen.dart';
+import 'screens/welcome_screen.dart';
+import 'state/app_state.dart';
+import 'widgets/backdrop.dart';
 
-  // set orientation
-  SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-  ]);
-
-  // inittial firebase
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-
-  // init storage
-  await GetStorage.init();
-
-  // init controller
-  Get.put(ThemeController(), permanent: true);
-  
-  runApp(MainApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(['Outfit'], await rootBundle.loadString('assets/fonts/OFL-Outfit.txt'));
+  });
+  final state = AppState(await SharedPreferences.getInstance());
+  runApp(HadirinApp(state: state));
+  await state.restore();
 }
 
-class MainApp extends StatelessWidget {
-  MainApp({super.key});
+class HadirinApp extends StatelessWidget {
+  const HadirinApp({super.key, required this.state});
+  final AppState state;
 
-  final ThemeController themeController = Get.find<ThemeController>();
+  @override
+  Widget build(BuildContext context) => AppScope(
+    state: state,
+    child: Builder(
+      builder: (context) => MaterialApp(
+        title: 'Hadirin',
+        debugShowCheckedModeBanner: false,
+        themeMode: context.app.mode,
+        theme: buildTheme(Brightness.light),
+        darkTheme: buildTheme(Brightness.dark),
+        home: const _Root(),
+      ),
+    ),
+  );
+}
+
+class _Root extends StatelessWidget {
+  const _Root();
 
   @override
   Widget build(BuildContext context) {
-    return Obx(
-      () => GetMaterialApp(
-        initialBinding: AppBinding(),
-        debugShowCheckedModeBanner: false,
-        initialRoute: AppRouter.initialRoute,
-        getPages: AppRouter.routes,
-        theme: AppTheme.lightTheme,
-        darkTheme: AppTheme.darkTheme,
-        themeMode: themeController.themeMode,
-      ),
+    final app = context.app;
+    return AnimatedSwitcher(
+      duration: context.ms(600),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      child: !app.ready
+          ? const Scaffold(body: Backdrop(child: SizedBox.expand()))
+          : app.profile == null
+          ? const WelcomeScreen()
+          : const HomeScreen(),
     );
   }
 }

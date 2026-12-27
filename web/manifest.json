@@ -1,12 +1,11 @@
 {
-    "name": "hadirin",
-    "short_name": "hadirin",
+    "name": "Hadirin",
+    "short_name": "Hadirin",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#ffffff",
-    "theme_color": "#ffffff",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#1b5160",
+    "theme_color": "#1b5160",
+    "description": "Absen dengan wajah dan lokasi.",
     "prefer_related_applications": false,
     "icons": [
         {

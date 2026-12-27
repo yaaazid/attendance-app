@@ -1,1 +1,29 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"hadirin-web","appId":"1:1091003114542:android:cdcb330080cd3cee0debbf","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"hadirin-web","configurations":{"android":"1:1091003114542:android:cdcb330080cd3cee0debbf","ios":"1:1091003114542:ios:1336fba20a44acd80debbf","macos":"1:1091003114542:ios:1336fba20a44acd80debbf","web":"1:1091003114542:web:6bdfb2c1c6768e180debbf","windows":"1:1091003114542:web:b843d3bd81b249bc0debbf"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "hadirin-web",
+          "appId": "1:1091003114542:android:cdcb330080cd3cee0debbf",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "hadirin-web",
+          "configurations": {
+            "android": "1:1091003114542:android:cdcb330080cd3cee0debbf",
+            "ios": "1:1091003114542:ios:1336fba20a44acd80debbf",
+            "macos": "1:1091003114542:ios:1336fba20a44acd80debbf",
+            "web": "1:1091003114542:web:6bdfb2c1c6768e180debbf",
+            "windows": "1:1091003114542:web:b843d3bd81b249bc0debbf"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  }
+}
