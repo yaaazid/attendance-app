@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../core/sky.dart';
 import '../core/theme.dart';
 
 /// Bintang bersudut empat dari logo.
@@ -14,10 +15,11 @@ Path sparkle(Offset c, double r, [double pinch = .16]) {
   return p..close();
 }
 
-/// Langit teal dengan bintang dan titik logo yang mengambang pelan.
+/// Langit sesuai jam: awan bergerak di siang hari, bintang berkedip di malam hari.
 class Backdrop extends StatefulWidget {
-  const Backdrop({super.key, required this.child, this.still = false});
+  const Backdrop({super.key, required this.child, this.part = DayPart.malam, this.still = false});
   final Widget child;
+  final DayPart part;
   final bool still;
 
   @override
@@ -25,7 +27,7 @@ class Backdrop extends StatefulWidget {
 }
 
 class _BackdropState extends State<Backdrop> with SingleTickerProviderStateMixin {
-  late final _t = AnimationController(vsync: this, duration: const Duration(seconds: 24));
+  late final _t = AnimationController(vsync: this, duration: const Duration(seconds: 60));
 
   @override
   void didChangeDependencies() {
@@ -45,22 +47,29 @@ class _BackdropState extends State<Backdrop> with SingleTickerProviderStateMixin
   Widget build(BuildContext context) => Stack(
     fit: StackFit.expand,
     children: [
-      RepaintBoundary(child: CustomPaint(painter: _Sky(_t))),
+      AnimatedSwitcher(
+        duration: context.ms(1600),
+        child: RepaintBoundary(
+          key: ValueKey(widget.part),
+          child: CustomPaint(painter: _Sky(_t, widget.part), size: Size.infinite),
+        ),
+      ),
       widget.child,
     ],
   );
 }
 
 class _Sky extends CustomPainter {
-  _Sky(this.t) : super(repaint: t);
+  _Sky(this.t, this.part) : super(repaint: t);
   final Animation<double> t;
+  final DayPart part;
 
   static const _colors = [Brand.gold, Brand.aqua, Brand.peach, Brand.mint];
-  static final _items = () {
+  static final _stars = () {
     final r = Random(9);
     return [
-      for (var i = 0; i < 22; i++)
-        (r.nextDouble(), r.nextDouble(), 2.5 + pow(r.nextDouble(), 3) * 17, r.nextInt(4), r.nextDouble(), i % 3 == 0),
+      for (var i = 0; i < 46; i++)
+        (r.nextDouble(), r.nextDouble(), 1.4 + pow(r.nextDouble(), 4) * 13, r.nextInt(4), r.nextDouble()),
     ];
   }();
 
@@ -70,31 +79,73 @@ class _Sky extends CustomPainter {
     canvas.drawRect(
       rect,
       Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF256778), Brand.teal, Brand.deep],
-          stops: [0, .42, 1],
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: part.sky,
+          stops: const [0, .52, 1],
         ).createShader(rect),
     );
-    for (final (x, y, c) in [(.12, .06, Brand.aqua), (.95, .32, Brand.mint), (.3, 1.02, Brand.gold)]) {
-      final o = Offset(x * s.width, y * s.height), r = s.longestSide * .5;
-      canvas.drawCircle(
-        o,
-        r,
-        Paint()
-          ..shader = RadialGradient(
-            colors: [c.withValues(alpha: .22), c.withValues(alpha: 0)],
-          ).createShader(Rect.fromCircle(center: o, radius: r)),
-      );
-    }
-    for (final (x, y, r, c, ph, dot) in _items) {
-      final a = (t.value + ph) * 2 * pi, o = Offset(x * s.width + sin(a) * 9, y * s.height + cos(a * 2) * 7);
-      final p = Paint()..color = _colors[c].withValues(alpha: .3 + .45 * (.5 + .5 * sin(a * 3)));
-      dot ? canvas.drawCircle(o, r * .34, p) : canvas.drawPath(sparkle(o, r), p);
+    // matahari atau bulan sebagai cahaya besar di belakang kantornya
+    final glow = switch (part) {
+      DayPart.pagi => const (Alignment(.86, -.4), Color(0xFFFFEBD6)),
+      DayPart.siang => const (Alignment(.5, -1.05), Color(0xFFFFFFFF)),
+      DayPart.sore => const (Alignment(.75, .1), Color(0xFFFFE08A)),
+      DayPart.malam => const (Alignment(.86, -.26), Color(0xFFBFE4F2)),
+    };
+    final o = glow.$1.alongSize(s), r = s.longestSide * (part.dark ? .3 : .52);
+    canvas.drawCircle(
+      o,
+      r,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            glow.$2.withValues(alpha: part.dark ? .3 : .85),
+            glow.$2.withValues(alpha: 0),
+          ],
+        ).createShader(Rect.fromCircle(center: o, radius: r)),
+    );
+    final disc = s.shortestSide * .05;
+    if (part != DayPart.siang) canvas.drawCircle(o, disc, Paint()..color = glow.$2);
+    if (part.dark) {
+      canvas.drawCircle(o + Offset(disc * .42, -disc * .2), disc * .86, Paint()..color = part.sky.first);
+      for (final (x, y, q, c, ph) in _stars) {
+        final a = .25 + .65 * (.5 + .5 * sin((t.value * 9 + ph) * 2 * pi));
+        final at = Offset(x * s.width, y * s.height);
+        final p = Paint()..color = _colors[c].withValues(alpha: a * (1 - y * .55));
+        q < 3 ? canvas.drawCircle(at, q * .55, p) : canvas.drawPath(sparkle(at, q), p);
+      }
+    } else {
+      for (var i = 0; i < 6; i++) {
+        final r = Random(i + 3), w = s.shortestSide * (.3 + r.nextDouble() * .38);
+        final x = ((r.nextDouble() + t.value * (.5 + (i % 3) * .5).ceil()) % 1) * (s.width + w * 2) - w;
+        _cloud(canvas, Offset(x, s.height * (.05 + r.nextDouble() * .62)), w, part == DayPart.sore ? .3 : .5, i);
+      }
     }
   }
 
+  void _cloud(Canvas canvas, Offset o, double w, double a, int seed) {
+    final r = Random(seed * 7 + 1), path = Path();
+    for (var i = 0; i < 6; i++) {
+      final k = i / 5, h = w * (.07 + .15 * sin(k * pi) * (.75 + r.nextDouble() * .5));
+      path.addOval(Rect.fromCircle(center: o + Offset((k - .5) * w * .82, -h * .55), radius: h));
+    }
+    path.addRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: o, width: w, height: w * .13), Radius.circular(w)));
+    final b = path.getBounds();
+    canvas.drawPath(
+      path,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.white.withValues(alpha: a),
+            Colors.white.withValues(alpha: a * .25),
+          ],
+        ).createShader(b),
+    );
+  }
+
   @override
-  bool shouldRepaint(_Sky old) => false;
+  bool shouldRepaint(_Sky old) => old.part != part;
 }

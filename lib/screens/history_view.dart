@@ -6,6 +6,7 @@ import '../core/scope.dart';
 import '../core/theme.dart';
 import '../models/attendance.dart';
 import '../models/office.dart';
+import '../widgets/charts.dart';
 import '../widgets/controls.dart';
 import '../widgets/glass.dart';
 import '../widgets/ring.dart';
@@ -82,13 +83,21 @@ class _HistoryViewState extends State<HistoryView> {
                         children: [
                           _Stat('${came.length}', 'hari hadir'),
                           _Stat('$late', 'kali telat'),
-                          _Stat(avg == null ? '--' : clockOf(avg), 'rata-rata masuk'),
+                          _Stat(avg == null ? '--' : clockOf(avg), 'jam masuk rata-rata'),
                           _Stat('${(total / 60).round()}', 'jam kerja'),
                         ],
                       ),
                       const SizedBox(height: 24),
                       _Calendar(m, days, o, now, onTap: _open),
-                      const SizedBox(height: 26),
+                      if (came.length > 1) ...[
+                        const SizedBox(height: 32),
+                        Text('Jam masuk', style: ui(24, w: 640, color: c.ink, ls: -.5)),
+                        const SizedBox(height: 4),
+                        ArrivalChart(days: came, office: o, month: m, onTap: _open),
+                      ],
+                      const SizedBox(height: 28),
+                      if (list.isNotEmpty) Text('Tiap hari', style: ui(24, w: 640, color: c.ink, ls: -.5)),
+                      const SizedBox(height: 6),
                       if (list.isEmpty)
                         Text('Belum ada absen di bulan ini.', style: ui(17, color: c.soft))
                       else
@@ -120,7 +129,7 @@ class _Stat extends StatelessWidget {
           fit: BoxFit.scaleDown,
           child: Text(
             value,
-            style: ui(30, w: 620, color: context.c.ink, h: 1.1, ls: -.8).copyWith(fontFeatures: tabular),
+            style: ui(27, w: 620, color: context.c.ink, h: 1.15, ls: -.6).copyWith(fontFeatures: tabular),
           ),
         ),
         Text(label, style: ui(14.5, color: context.c.soft, h: 1.25)),
@@ -242,29 +251,35 @@ class _Row extends StatelessWidget {
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 4),
-        child: Row(
+        child: Column(
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(today ? 'Hari ini' : longDate(d.date), style: ui(17, w: 540, color: c.ink)),
-                  Text(
-                    late > 0 ? 'Telat ${span(late)}' : (b == null && !today ? 'Lupa absen pulang' : 'Tepat waktu'),
-                    style: ui(15, color: late > 0 || (b == null && !today) ? c.warn : c.soft),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(today ? 'Hari ini' : longDate(d.date), style: ui(17, w: 540, color: c.ink)),
+                      Text(
+                        late > 0 ? 'Telat ${span(late)}' : (b == null && !today ? 'Lupa absen pulang' : 'Tepat waktu'),
+                        style: ui(15, color: late > 0 || (b == null && !today) ? c.warn : c.soft),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ),
-            for (final t in [a, b])
-              SizedBox(
-                width: 62,
-                child: Text(
-                  t == null ? (t == b && today ? 'belum' : '--') : clock(t.time),
-                  textAlign: TextAlign.right,
-                  style: ui(17, w: 540, color: t == null ? c.soft : c.ink).copyWith(fontFeatures: tabular),
                 ),
-              ),
+                for (final t in [a, b])
+                  SizedBox(
+                    width: 62,
+                    child: Text(
+                      t == null ? (t == b && today ? 'belum' : '--') : clock(t.time),
+                      textAlign: TextAlign.right,
+                      style: ui(17, w: 540, color: t == null ? c.soft : c.ink).copyWith(fontFeatures: tabular),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 9),
+            DayLine(day: d, office: office, now: now),
           ],
         ),
       ),

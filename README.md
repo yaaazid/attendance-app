@@ -61,6 +61,8 @@ Pencocokan wajah dan jarak dihitung di perangkat, jadi aplikasi ini belum cocok 
 | `lib/state` | Aturan absen |
 | `lib/screens`, `lib/widgets` | Tampilan |
 
+Gambar kantor dan karakter 3D dirender dengan Blender, skripnya ada di folder `blender`.
+
 ## Lisensi pihak lain
 
 Pembaca wajah di web memakai [face-api](https://github.com/vladmandic/face-api) (MIT). Huruf Outfit memakai SIL OFL.

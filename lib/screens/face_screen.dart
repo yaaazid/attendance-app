@@ -6,6 +6,7 @@ import 'package:geolocator/geolocator.dart';
 
 import '../core/format.dart';
 import '../core/scope.dart';
+import '../core/sky.dart';
 import '../core/theme.dart';
 import '../data/backend.dart';
 import '../face/engine.dart';
@@ -16,8 +17,10 @@ import '../state/app_state.dart';
 import '../widgets/backdrop.dart';
 import '../widgets/controls.dart';
 import '../widgets/glass.dart';
+import '../widgets/office_globe.dart';
 import '../widgets/radar.dart';
 import '../widgets/ring.dart';
+import '../widgets/scan_mesh.dart';
 
 enum _Stage { loading, looking, matching, placing, done, failed }
 
@@ -58,6 +61,10 @@ class _FaceScreenState extends State<FaceScreen> with TickerProviderStateMixin {
   late final _shake = AnimationController(vsync: this, duration: const Duration(milliseconds: 460));
 
   AppState get _app => context.readApp;
+  Color get _strong => _part.dark ? Brand.gold : Brand.deep;
+  Color get _onStrong => _part.dark ? Brand.deep : Colors.white;
+  Color get _quiet => _part.dark ? const Color(0x33FFFFFF) : const Color(0x80FFFFFF);
+  DayPart get _part => DayPart.of(_app.now);
 
   @override
   void initState() {
@@ -222,6 +229,7 @@ class _FaceScreenState extends State<FaceScreen> with TickerProviderStateMixin {
     final text = _text(side);
     return Scaffold(
       body: Backdrop(
+        part: _part,
         still: true,
         child: SafeArea(
           child: Stack(
@@ -249,14 +257,14 @@ class _FaceScreenState extends State<FaceScreen> with TickerProviderStateMixin {
                 child: IconButton(
                   tooltip: 'Tutup',
                   onPressed: () => Navigator.maybePop(context),
-                  icon: const Icon(Icons.close_rounded, color: Colors.white, size: 30),
+                  icon: Icon(Icons.close_rounded, color: _part.ink, size: 30),
                 ),
               ),
               if (widget.simulate)
                 Positioned(
                   right: 20,
                   top: 20,
-                  child: Text('Simulasi', style: ui(15.5, w: 540, color: Brand.gold)),
+                  child: Text('Simulasi', style: ui(15.5, w: 600, color: _part.soft)),
                 ),
             ],
           ),
@@ -273,67 +281,92 @@ class _FaceScreenState extends State<FaceScreen> with TickerProviderStateMixin {
         offset: Offset(sin(_shake.value * pi * 5) * 13 * (1 - _shake.value), 0),
         child: CustomPaint(foregroundPainter: Burst(_burst.value), child: child),
       ),
-      child: SizedBox(
-        width: w,
-        height: h,
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(end: _progress),
-          duration: context.ms(560),
-          curve: Curves.easeOutCubic,
-          builder: (_, v, child) => CustomPaint(
-            foregroundPainter: TickRing(
-              value: v,
-              length: .075,
-              track: bad ? Brand.peach : const Color(0x3DFFFFFF),
-              star: v > .02 && v < 1,
-            ),
-            child: child,
-          ),
-          child: Padding(
-            padding: EdgeInsets.all(w * .1),
-            child: ClipOval(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  const ColoredBox(color: Color(0xFF0A2730)),
-                  _engine.preview(),
-                  // arah tolehan
-                  for (final d in [1, -1])
-                    Align(
-                      alignment: Alignment(-d * .86, 0),
-                      child: IgnorePointer(
-                        child: AnimatedOpacity(
-                          opacity: _stage == _Stage.looking && _live.knowsSide && _live.wanted == d ? 1 : 0,
-                          duration: context.ms(260),
-                          child: _Arrow(left: d == 1),
-                        ),
-                      ),
-                    ),
-                  IgnorePointer(
-                    ignoring: !place && _stage != _Stage.done,
-                    child: AnimatedOpacity(
-                      opacity: place || _stage == _Stage.done || _stage == _Stage.loading ? 1 : 0,
-                      duration: context.ms(420),
-                      child: ColoredBox(
-                        color: Brand.deep,
-                        child: _stage == _Stage.loading
-                            ? const Center(child: CircularProgressIndicator(color: Brand.gold))
-                            : _stage == _Stage.done
-                            ? _Check(key: ValueKey(_justEnrolled))
-                            : _app.office == null
-                            ? null
-                            : Radar(office: _app.office!, dark: true, at: _place == null ? null : _offset(_place!)),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+      child: AnimatedSwitcher(
+        duration: context.ms(700),
+        switchInCurve: Curves.easeOutCubic,
+        transitionBuilder: (c, a) => FadeTransition(
+          opacity: a,
+          child: ScaleTransition(scale: Tween(begin: .6, end: 1.0).animate(a), child: c),
         ),
+        child: _stage == _Stage.done && !_justEnrolled
+            ? SizedBox(
+                key: const ValueKey('kantor'),
+                width: h,
+                height: h,
+                child: OfficeGlobe(
+                  scene: _result!.type == ClockType.masuk ? OfficeScene.kerja : OfficeScene.pulang,
+                  part: _part,
+                  size: h,
+                ),
+              )
+            : _frame(w, h, bad, place),
       ),
     );
   }
+
+  Widget _frame(double w, double h, bool bad, bool place) => SizedBox(
+    key: const ValueKey('bingkai'),
+    width: w,
+    height: h,
+    child: TweenAnimationBuilder<double>(
+      tween: Tween(end: _progress),
+      duration: context.ms(560),
+      curve: Curves.easeOutCubic,
+      builder: (_, v, child) => CustomPaint(
+        foregroundPainter: TickRing(
+          value: v,
+          length: .075,
+          track: bad ? (_part.dark ? Brand.peach : const Color(0xFFC2410C)) : _part.track,
+          colors: _part.glow,
+          star: v > .02 && v < 1,
+        ),
+        child: child,
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(w * .1),
+        child: ClipOval(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              const ColoredBox(color: Color(0xFF0A2730)),
+              _engine.preview(),
+              if (_stage == _Stage.looking || _stage == _Stage.matching)
+                IgnorePointer(child: ScanMesh(fast: _stage == _Stage.matching)),
+              // arah tolehan
+              for (final d in [1, -1])
+                Align(
+                  alignment: Alignment(-d * .86, 0),
+                  child: IgnorePointer(
+                    child: AnimatedOpacity(
+                      opacity: _stage == _Stage.looking && _live.knowsSide && _live.wanted == d ? 1 : 0,
+                      duration: context.ms(260),
+                      child: _Arrow(left: d == 1),
+                    ),
+                  ),
+                ),
+              IgnorePointer(
+                ignoring: !place && _stage != _Stage.done,
+                child: AnimatedOpacity(
+                  opacity: place || _stage == _Stage.done || _stage == _Stage.loading ? 1 : 0,
+                  duration: context.ms(420),
+                  child: ColoredBox(
+                    color: Brand.deep,
+                    child: _stage == _Stage.loading
+                        ? const Center(child: CircularProgressIndicator(color: Brand.gold))
+                        : _stage == _Stage.done
+                        ? _Check(key: ValueKey(_justEnrolled))
+                        : _app.office == null
+                        ? null
+                        : Radar(office: _app.office!, dark: true, at: _place == null ? null : _offset(_place!)),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 
   static (double, double) _offset(PlaceCheck p) =>
       ((p.fix.lng - p.office.lng) * 111320 * cos(p.office.lat * pi / 180), (p.fix.lat - p.office.lat) * 111320);
@@ -360,7 +393,7 @@ class _FaceScreenState extends State<FaceScreen> with TickerProviderStateMixin {
               _title,
               key: ValueKey(_title),
               textAlign: ta,
-              style: ui(side ? 40 : 32, w: 640, color: Colors.white, h: 1.1, ls: -.8),
+              style: ui(side ? 40 : 32, w: 640, color: _part.ink, h: 1.1, ls: -.8),
             ),
           ),
         ),
@@ -370,7 +403,7 @@ class _FaceScreenState extends State<FaceScreen> with TickerProviderStateMixin {
           child: Text(
             _sub,
             textAlign: ta,
-            style: ui(17, color: const Color(0xFFD5E9EC), h: 1.45),
+            style: ui(17, w: 460, color: _part.soft, h: 1.45),
           ),
         ),
         const SizedBox(height: 14),
@@ -383,20 +416,15 @@ class _FaceScreenState extends State<FaceScreen> with TickerProviderStateMixin {
             alignment: side ? WrapAlignment.start : WrapAlignment.center,
             children: [
               if (_stage == _Stage.failed) ...[
-                PillButton('Coba lagi', _again, color: Brand.gold, ink: Brand.deep),
+                PillButton('Coba lagi', _again, color: _strong, ink: _onStrong),
                 if (_needSettings)
-                  PillButton(
-                    'Buka izin',
-                    () => Geolocator.openAppSettings(),
-                    color: const Color(0x33FFFFFF),
-                    ink: Colors.white,
-                  ),
+                  PillButton('Buka izin', () => Geolocator.openAppSettings(), color: _quiet, ink: _part.ink),
                 if (_app.isDemo && !widget.simulate)
                   PillButton(
                     'Pakai simulasi',
                     () => Navigator.of(context).pushReplacement(FaceScreen.route(simulate: true)),
-                    color: const Color(0x33FFFFFF),
-                    ink: Colors.white,
+                    color: _quiet,
+                    ink: _part.ink,
                   ),
               ],
               if (_stage == _Stage.done) ...[
@@ -404,14 +432,14 @@ class _FaceScreenState extends State<FaceScreen> with TickerProviderStateMixin {
                   PillButton(
                     'Absen ${_app.next!.label.toLowerCase()} sekarang',
                     _continue,
-                    color: Brand.gold,
-                    ink: Brand.deep,
+                    color: _strong,
+                    ink: _onStrong,
                   ),
                 PillButton(
                   'Selesai',
                   () => Navigator.maybePop(context),
-                  color: _justEnrolled && _app.next != null ? const Color(0x33FFFFFF) : Brand.gold,
-                  ink: _justEnrolled && _app.next != null ? Colors.white : Brand.deep,
+                  color: _justEnrolled && _app.next != null ? _quiet : _strong,
+                  ink: _justEnrolled && _app.next != null ? _part.ink : _onStrong,
                 ),
               ],
               if (_stage != _Stage.failed && _stage != _Stage.done) const SizedBox(height: 54),

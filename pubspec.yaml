@@ -35,6 +35,7 @@ flutter:
   assets:
     - assets/icon/brand.png
     - assets/icon/brand-dark.png
+    - assets/3d/
     - assets/fonts/OFL-Outfit.txt
   fonts:
     - family: Outfit

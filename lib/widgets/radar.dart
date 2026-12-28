@@ -3,9 +3,9 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../core/format.dart';
+import '../core/sky.dart';
 import '../core/theme.dart';
 import '../models/office.dart';
-import 'backdrop.dart';
 
 /// Peta kecil: kantor di tengah, lingkaran batasnya, dan posisimu.
 class Radar extends StatelessWidget {
@@ -36,6 +36,15 @@ class Radar extends StatelessWidget {
           children: [
             Positioned.fill(
               child: CustomPaint(painter: _Rings(s.shortestSide * .3, ink, inside ? c.good : c.warn, dark)),
+            ),
+            Positioned(
+              left: mid.dx - s.shortestSide * .2,
+              top: mid.dy - s.shortestSide * .2,
+              child: Image.asset(
+                officeImage(OfficeScene.kerja, dark ? DayPart.malam : DayPart.siang),
+                width: s.shortestSide * .4,
+                excludeFromSemantics: true,
+              ),
             ),
             if (a != null)
               AnimatedPositioned(
@@ -110,8 +119,7 @@ class _Rings extends CustomPainter {
         line
           ..color = zone.withValues(alpha: .8)
           ..strokeWidth = 2.4,
-      )
-      ..drawPath(sparkle(c, r * .24), Paint()..color = dark ? Brand.gold : ink);
+      );
   }
 
   @override
