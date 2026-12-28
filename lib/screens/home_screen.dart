@@ -71,16 +71,21 @@ class _HomeScreenState extends State<HomeScreen> {
                 left: false,
                 child: Column(
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(40, 26, 40, 0),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: SizedBox(
-                          width: 300,
-                          child: Segmented(
-                            items: const {1: 'Riwayat', 2: 'Pengaturan'},
-                            value: _tab == 2 ? 2 : 1,
-                            onChanged: (v) => setState(() => _tab = v),
+                    Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 760),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(40, 26, 40, 0),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: SizedBox(
+                              width: 300,
+                              child: Segmented(
+                                items: const {1: 'Riwayat', 2: 'Pengaturan'},
+                                value: _tab == 2 ? 2 : 1,
+                                onChanged: (v) => setState(() => _tab = v),
+                              ),
+                            ),
                           ),
                         ),
                       ),

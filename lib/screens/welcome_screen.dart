@@ -51,10 +51,14 @@ class WelcomeScreen extends StatelessWidget {
                 crossAxisAlignment: left ? CrossAxisAlignment.start : CrossAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Image.asset(
-                    part.dark ? 'assets/icon/brand-dark.png' : 'assets/icon/brand.png',
-                    height: size * .95,
-                    semanticLabel: 'Hadirin',
+                  // gambar logonya punya ruang kosong di kiri
+                  Transform.translate(
+                    offset: Offset(left ? -size * .45 : 0, 0),
+                    child: Image.asset(
+                      part.dark ? 'assets/icon/brand-dark.png' : 'assets/icon/brand.png',
+                      height: size * .95,
+                      semanticLabel: 'Hadirin',
+                    ),
                   ),
                   SizedBox(height: size * .1),
                   Text(

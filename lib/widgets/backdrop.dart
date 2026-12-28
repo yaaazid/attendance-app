@@ -76,6 +76,8 @@ class _Sky extends CustomPainter {
   @override
   void paint(Canvas canvas, Size s) {
     final rect = Offset.zero & s;
+    // cahaya matahari dan awannya tidak boleh keluar dari panelnya
+    canvas.clipRect(rect);
     canvas.drawRect(
       rect,
       Paint()
@@ -106,9 +108,14 @@ class _Sky extends CustomPainter {
         ).createShader(Rect.fromCircle(center: o, radius: r)),
     );
     final disc = s.shortestSide * .05;
-    if (part != DayPart.siang) canvas.drawCircle(o, disc, Paint()..color = glow.$2);
     if (part.dark) {
-      canvas.drawCircle(o + Offset(disc * .42, -disc * .2), disc * .86, Paint()..color = part.sky.first);
+      final full = Path()..addOval(Rect.fromCircle(center: o, radius: disc));
+      final cut = Path()..addOval(Rect.fromCircle(center: o + Offset(disc * .46, -disc * .24), radius: disc * .84));
+      canvas.drawPath(Path.combine(PathOperation.difference, full, cut), Paint()..color = glow.$2);
+    } else if (part != DayPart.siang) {
+      canvas.drawCircle(o, disc, Paint()..color = glow.$2);
+    }
+    if (part.dark) {
       for (final (x, y, q, c, ph) in _stars) {
         final a = .25 + .65 * (.5 + .5 * sin((t.value * 9 + ph) * 2 * pi));
         final at = Offset(x * s.width, y * s.height);
