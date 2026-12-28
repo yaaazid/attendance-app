@@ -266,16 +266,7 @@ class TodayView extends StatelessWidget {
         );
         final head = Row(
           children: [
-            Container(
-              width: 50,
-              height: 50,
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 2.5),
-              ),
-              child: const Avatar3D(turn: 0),
-            ),
+            ProfilePhoto(part: part),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
