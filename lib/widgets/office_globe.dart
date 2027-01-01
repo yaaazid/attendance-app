@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/perangkat.dart';
 import '../core/sky.dart';
 import '../core/theme.dart';
 
@@ -19,14 +20,25 @@ class _OfficeGlobeState extends State<OfficeGlobe> with SingleTickerProviderStat
   late final _t = AnimationController(vsync: this, duration: const Duration(milliseconds: 5200));
   Offset _tilt = Offset.zero;
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (context.calm) {
+  void _atur() {
+    if (!mounted) return;
+    if (!context.hiasan) {
       _t.value = .5;
     } else if (!_t.isAnimating) {
       _t.repeat(reverse: true);
     }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    lemah.addListener(_atur);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _atur();
     // keadaan berikutnya disiapkan supaya pergantiannya tidak berkedip
     for (final s in OfficeScene.values) {
       precacheImage(AssetImage(officeImage(s, widget.part)), context, onError: (_, _) {});
@@ -35,6 +47,7 @@ class _OfficeGlobeState extends State<OfficeGlobe> with SingleTickerProviderStat
 
   @override
   void dispose() {
+    lemah.removeListener(_atur);
     _t.dispose();
     super.dispose();
   }

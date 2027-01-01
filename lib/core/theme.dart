@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'perangkat.dart';
+
 /// Warna dari logo Hadirin.
 abstract final class Brand {
   static const deep = Color(0xFF0C2F39), teal = Color(0xFF1B5160), aqua = Color(0xFF6FC3D0);
@@ -68,6 +70,9 @@ class Palette extends ThemeExtension<Palette> {
 extension PaletteOf on BuildContext {
   Palette get c => Theme.of(this).extension<Palette>()!;
   bool get calm => MediaQuery.of(this).disableAnimations;
+
+  /// Gerakan hiasan yang tidak pernah berhenti: awan, mengambang, kilau.
+  bool get hiasan => !calm && !lemah.value;
   Duration ms(int n) => Duration(milliseconds: calm ? 1 : n);
 }
 

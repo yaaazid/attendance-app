@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../core/perangkat.dart';
 import '../core/sky.dart';
 import '../core/theme.dart';
 
@@ -29,16 +30,28 @@ class Backdrop extends StatefulWidget {
 class _BackdropState extends State<Backdrop> with SingleTickerProviderStateMixin {
   late final _t = AnimationController(vsync: this, duration: const Duration(seconds: 60));
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final run = !widget.still && !context.calm;
+  void _atur() {
+    if (!mounted) return;
+    final run = !widget.still && context.hiasan;
     if (run && !_t.isAnimating) _t.repeat();
     if (!run) _t.stop();
   }
 
   @override
+  void initState() {
+    super.initState();
+    lemah.addListener(_atur);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _atur();
+  }
+
+  @override
   void dispose() {
+    lemah.removeListener(_atur);
     _t.dispose();
     super.dispose();
   }

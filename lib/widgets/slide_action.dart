@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../core/perangkat.dart';
 import '../core/theme.dart';
 
 /// Geser gagangnya sampai ujung untuk menjalankan. Mengetuknya juga bisa.
@@ -27,14 +28,30 @@ class _SlideActionState extends State<SlideAction> with TickerProviderStateMixin
   static const _h = 72.0, _knob = 60.0;
   bool _far = false;
 
+  void _atur() {
+    if (!mounted) return;
+    if (!context.hiasan) {
+      _hint.value = 0;
+    } else if (!_hint.isAnimating) {
+      _hint.repeat();
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    lemah.addListener(_atur);
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!context.calm && !_hint.isAnimating) _hint.repeat();
+    _atur();
   }
 
   @override
   void dispose() {
+    lemah.removeListener(_atur);
     _x.dispose();
     _hint.dispose();
     super.dispose();

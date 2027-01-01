@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../core/perangkat.dart';
 import '../core/scope.dart';
 import '../core/sky.dart';
 import '../core/theme.dart';
@@ -163,11 +164,9 @@ class _HeroState extends State<_Hero> with SingleTickerProviderStateMixin {
       ),
   ]);
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    Avatar3D.warm(context);
-    if (context.calm) {
+  void _atur() {
+    if (!mounted) return;
+    if (!context.hiasan) {
       _t.value = .86;
     } else if (!_t.isAnimating) {
       _t.repeat();
@@ -175,7 +174,21 @@ class _HeroState extends State<_Hero> with SingleTickerProviderStateMixin {
   }
 
   @override
+  void initState() {
+    super.initState();
+    lemah.addListener(_atur);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    Avatar3D.warm(context);
+    _atur();
+  }
+
+  @override
   void dispose() {
+    lemah.removeListener(_atur);
     _t.dispose();
     super.dispose();
   }
